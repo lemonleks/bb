@@ -60,6 +60,7 @@ export interface ModelReasoningMenuProps {
   modelLoadError: SystemExecutionOptionsModelLoadError | null;
   modelLoadFailed: boolean;
   navRows: readonly ModelNavRow[];
+  modelCatalogOptions: readonly ModelPickerOption[];
   highlightedIndex: number;
   isSearching: boolean;
   showMoreModels: boolean;
@@ -96,6 +97,7 @@ export function ModelReasoningMenu({
   modelLoadError,
   modelLoadFailed,
   navRows,
+  modelCatalogOptions,
   highlightedIndex,
   isSearching,
   showMoreModels,
@@ -120,6 +122,9 @@ export function ModelReasoningMenu({
 }: ModelReasoningMenuProps) {
   const isCompactViewport = useIsCompactViewport();
   const brandPrefix = provider?.brandPrefix;
+  const modelSources = new Set(modelCatalogOptions.map(modelQualifier));
+  modelSources.delete(undefined);
+  const showModelQualifiers = modelSources.size > 1;
   const singleServiceTier =
     serviceTierOptions.length === 1 ? serviceTierOptions[0] : undefined;
   const singleServiceTierText = singleServiceTier
@@ -180,7 +185,9 @@ export function ModelReasoningMenu({
                     role={listboxId ? "option" : undefined}
                     isActive={active}
                     label={stripModelBrandPrefix(option.label, brandPrefix)}
-                    qualifier={modelQualifier(option)}
+                    qualifier={
+                      showModelQualifiers ? modelQualifier(option) : undefined
+                    }
                     selected={!isPreviewing && option.value === modelValue}
                     disabled={selectionBlocked || option.disabled === true}
                     disabledReason={option.disabledReason}
@@ -199,6 +206,7 @@ export function ModelReasoningMenu({
                   isPreviewing={isPreviewing}
                   modelValue={modelValue}
                   options={moreModelOptions}
+                  showModelQualifiers={showModelQualifiers}
                   onSelect={onModelSelect}
                 />
               ) : null}
@@ -523,6 +531,7 @@ function MoreModelsSubmenu({
   isPreviewing,
   modelValue,
   options,
+  showModelQualifiers,
   onSelect,
 }: {
   open: boolean;
@@ -532,6 +541,7 @@ function MoreModelsSubmenu({
   isPreviewing: boolean;
   modelValue: string;
   options: readonly ModelPickerOption[];
+  showModelQualifiers: boolean;
   onSelect: (value: string) => void;
 }) {
   const { isLastHovered, hoverProps } = useMenuItemHover();
@@ -615,7 +625,9 @@ function MoreModelsSubmenu({
             <MenuRowButton
               key={option.value}
               label={stripModelBrandPrefix(option.label, activeBrandPrefix)}
-              qualifier={modelQualifier(option)}
+              qualifier={
+                showModelQualifiers ? modelQualifier(option) : undefined
+              }
               selected={!isPreviewing && option.value === modelValue}
               onClick={() => onSelect(option.value)}
             />

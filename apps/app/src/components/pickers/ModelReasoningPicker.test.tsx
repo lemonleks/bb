@@ -1104,6 +1104,51 @@ describe("ModelReasoningPicker", () => {
     expect(onModelChange).toHaveBeenCalledWith(routedModel);
   });
 
+  it.each([undefined, "anthropic"])(
+    "omits redundant qualifiers for one source (explicit route: %s)",
+    (routeProviderId) => {
+      const { onModelChange } = renderPicker({
+        modelOptions: [
+          { value: "anthropic/sonnet", label: "Sonnet", routeProviderId },
+          { value: "anthropic/opus", label: "Opus", routeProviderId },
+        ],
+        modelValue: "anthropic/sonnet",
+      });
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Provider, model and reasoning" }),
+      );
+
+      expect(screen.queryByText("anthropic")).toBeNull();
+      fireEvent.click(screen.getByText("Opus"));
+      expect(onModelChange).toHaveBeenCalledWith("anthropic/opus");
+    },
+  );
+
+  it("keeps qualifiers when search leaves only the source from More models", () => {
+    const routedModel = "openrouter/anthropic/claude-sonnet-5.5";
+    const { onModelChange } = renderPicker({
+      modelOptions: Array.from({ length: 6 }, (_, index) => ({
+        value: `anthropic/sonnet-${index}`,
+        label: `Sonnet ${index}`,
+      })),
+      moreModelOptions: [{ value: routedModel, label: "Claude Sonnet 5.5" }],
+      modelValue: "anthropic/sonnet-0",
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Provider, model and reasoning" }),
+    );
+    expect(screen.getByTitle("Sonnet 0 · anthropic")).not.toBeNull();
+
+    const search = screen.getByPlaceholderText("Search models");
+    fireEvent.change(search, { target: { value: "openrouter" } });
+
+    expect(screen.queryByTitle("Sonnet 0 · anthropic")).toBeNull();
+    fireEvent.click(screen.getByText("openrouter/anthropic"));
+    expect(onModelChange).toHaveBeenCalledWith(routedModel);
+  });
+
   it("uses picker search policy and selects the match by keyboard", () => {
     const { onModelChange } = renderPicker({ modelOptions: manyCodexModels });
 

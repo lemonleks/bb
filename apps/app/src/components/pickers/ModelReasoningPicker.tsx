@@ -454,6 +454,10 @@ export function ModelReasoningPicker({
   const activeMoreModelOptions = previewSelectionBlocked
     ? EMPTY_MODEL_OPTIONS
     : previewMoreModelOptions;
+  const modelCatalogOptions = useMemo(
+    () => [...activeModelOptions, ...activeMoreModelOptions],
+    [activeModelOptions, activeMoreModelOptions],
+  );
   const hasActiveModelOptions = activeModelOptions.length > 0;
   const activeModelErrorIsProviderSpecific =
     activeModelLoadErrorMatches && activeModelLoadError !== null;
@@ -470,7 +474,7 @@ export function ModelReasoningPicker({
       return activeModelOptions;
     }
     return searchPickerOptions({
-      options: [...activeModelOptions, ...activeMoreModelOptions],
+      options: modelCatalogOptions,
       query: searchQuery,
       getLabel: (option) =>
         stripModelBrandPrefix(option.label, activeBrandPrefix),
@@ -482,7 +486,7 @@ export function ModelReasoningPicker({
   }, [
     activeBrandPrefix,
     activeModelOptions,
-    activeMoreModelOptions,
+    modelCatalogOptions,
     isSearching,
     searchQuery,
   ]);
@@ -1142,6 +1146,7 @@ export function ModelReasoningPicker({
           }
           modelLoadFailed={activeModelLoadFailed}
           navRows={navRows}
+          modelCatalogOptions={modelCatalogOptions}
           highlightedIndex={highlightedIndex}
           isSearching={isSearching}
           showMoreModels={showMoreModels}
